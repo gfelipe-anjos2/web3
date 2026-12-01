@@ -515,6 +515,19 @@ input:focus {
     transform: translateY(-5px);
 }
 
+.carta:not(.carta-oculta) {
+    padding: 0;
+    overflow: hidden;
+}
+
+.imagem-carta {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 5px;
+}
+
 .carta-nome {
     font-size: 10px;
     text-align: center;

@@ -276,6 +276,7 @@ function enviarAcao(destino) {
 // CARTAS
 // ========================================
 
+
 function renderizarCartas(containerId, cartas) {
     const container = elemento(containerId);
 
@@ -293,21 +294,19 @@ function renderizarCartas(containerId, cartas) {
             elementoCarta.title = "Carta escondida";
 
         } else {
-            const nome = document.createElement("span");
-            nome.className = "carta-nome";
-            nome.textContent = carta.nome;
+            const imagem = document.createElement("img");
 
-            const valor = document.createElement("strong");
-            valor.className = "carta-valor";
-            valor.textContent = carta.valor;
+            imagem.src = carta.imagemUrl;
+            imagem.alt = carta.nome;
+            imagem.className = "imagem-carta";
 
-            elementoCarta.appendChild(nome);
-            elementoCarta.appendChild(valor);
+            elementoCarta.appendChild(imagem);
         }
 
         container.appendChild(elementoCarta);
     });
 }
+
 
 // ========================================
 // ATUALIZAÇÃO DA TELA

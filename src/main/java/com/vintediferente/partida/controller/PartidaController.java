@@ -5,6 +5,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,6 +32,10 @@ import jakarta.servlet.http.HttpSession;
 
 @RestController
 @RequestMapping("/api/partidas")
+@Tag(
+    name = "Partidas",
+    description = "Operações para criação, entrada, consulta e gerenciamento de partidas."
+)
 public class PartidaController {
 
     private final PartidaService partidaService;
@@ -41,6 +52,14 @@ public class PartidaController {
         this.notificacaoService = notificacaoService;
     }
 
+    @Operation(
+        summary = "Criar partida",
+        description = "Cria uma nova partida para a conta autenticada."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Partida criada com sucesso."),
+        @ApiResponse(responseCode = "401", description = "Usuário não autenticado.")
+    })
     @PostMapping
     public CriarPartidaResposta criarPartida(
         HttpSession sessao
@@ -57,8 +76,26 @@ public class PartidaController {
 
     }
 
-    public record SalaDisponivelResposta( String codigo,String criador) {}
+    @Schema(description = "Informações resumidas de uma sala disponível.")
+    public record SalaDisponivelResposta(
 
+        @Schema(description = "Código identificador da partida.", example = "ABC123")
+        String codigo,
+
+        @Schema(description = "Nickname do jogador que criou a partida.", example = "Gabriel")
+        String criador
+
+    ) {}
+
+    @Operation(
+        summary = "Entrar em partida",
+        description = "Permite que uma conta autenticada entre em uma partida disponível."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Entrada realizada com sucesso."),
+        @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
+        @ApiResponse(responseCode = "400", description = "Não foi possível entrar na partida.")
+    })
     @PostMapping("/{codigo}/entrar")
     public EstadoPartida entrarPartida(
         @PathVariable String codigo,
@@ -97,6 +134,16 @@ public class PartidaController {
             ));
     }
 
+    @Operation(
+        summary = "Buscar partida",
+        description = "Retorna o estado da partida para o jogador autenticado."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Estado da partida retornado."),
+        @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
+        @ApiResponse(responseCode = "403", description = "A conta não pertence à partida."),
+        @ApiResponse(responseCode = "404", description = "Partida não encontrada.")
+    })
     @GetMapping("/{codigo}")
     public EstadoPartida buscarPartida(
         @PathVariable String codigo,
@@ -135,7 +182,16 @@ public class PartidaController {
     }
 
     
-@PostMapping("/{codigo}/iniciar")
+    @Operation(
+        summary = "Iniciar partida",
+        description = "Inicia a partida, caso a conta autenticada tenha permissão."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Partida iniciada com sucesso."),
+        @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
+        @ApiResponse(responseCode = "400", description = "Não foi possível iniciar a partida.")
+    })
+    @PostMapping("/{codigo}/iniciar")
     public ResponseEntity<?> iniciarPartida(@PathVariable String codigo,HttpSession sessao) {
         Conta conta = buscarContaDaSessao(sessao);
 
@@ -152,8 +208,22 @@ public class PartidaController {
     }
 
 
-    public record CriarPartidaResposta(String codigo) {}
+    @Schema(description = "Resposta retornada após a criação de uma partida.")
+    public record CriarPartidaResposta(
 
+        @Schema(description = "Código identificador da partida criada.", example = "ABC123")
+        String codigo
+
+    ) {}
+
+    @Operation(
+        summary = "Listar partidas disponíveis",
+        description = "Retorna as partidas que ainda aceitam outro jogador."
+    )
+    @ApiResponse(
+        responseCode = "200",
+        description = "Lista de partidas disponíveis retornada."
+    )
     @GetMapping("/disponiveis")
         public List<SalaDisponivelResposta> listarPartidasDisponiveis() {
 

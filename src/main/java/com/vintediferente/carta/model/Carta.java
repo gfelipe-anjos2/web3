@@ -1,3 +1,4 @@
+
 package com.vintediferente.carta.model;
 
 import jakarta.persistence.Column;
@@ -21,6 +22,9 @@ public class Carta {
     @Column(nullable = false)
     private int valor;
 
+    @Column(name = "imagem_url", length = 255)
+    private String imagemUrl;
+
     protected Carta() {
     }
 
@@ -39,5 +43,9 @@ public class Carta {
 
     public int getValor() {
         return valor;
+    }
+
+    public String getImagemUrl() {
+        return imagemUrl;
     }
 }

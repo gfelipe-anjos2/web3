@@ -138,6 +138,7 @@ public class PartidaEstadoMapper {
         List<Carta> cartas =
             rodada.getCartasJogador(cartasDoJogador1);
 
+        
         for (int i = 0; i < cartas.size(); i++) {
 
             Carta carta = cartas.get(i);
@@ -150,7 +151,8 @@ public class PartidaEstadoMapper {
                         null,
                         "Carta oculta",
                         null,
-                        true
+                        true,
+                        null
                     )
                 );
 
@@ -160,11 +162,13 @@ public class PartidaEstadoMapper {
                         carta.getId(),
                         carta.getNome(),
                         carta.getValor(),
-                        false
+                        false,
+                        carta.getImagemUrl()
                     )
                 );
             }
         }
+
 
         return resultado;
     }
