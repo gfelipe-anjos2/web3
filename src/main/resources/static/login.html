@@ -6,6 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entrar | 21 Diferente</title>
 
+    <script
+        src="https://accounts.google.com/gsi/client"
+        async
+        defer>
+    </script>
+
     <style>
         * {
             box-sizing: border-box;
@@ -159,6 +165,16 @@
                 Entrar
             </button>
         </form>
+        <div style="text-align: center; margin-top: 22px;">
+            <p style="color: #aab8ae; font-size: 14px;">
+                Ou entre com
+            </p>
+
+            <div
+                id="googleButton"
+                style="display: flex; justify-content: center;">
+            </div>
+        </div>
 
         <p id="mensagem" class="mensagem" role="status"></p>
 

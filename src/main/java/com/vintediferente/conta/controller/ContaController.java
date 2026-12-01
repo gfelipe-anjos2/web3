@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.vintediferente.conta.model.Conta;
 import com.vintediferente.conta.repository.ContaRepository;
 import com.vintediferente.conta.service.ContaService;
+import com.vintediferente.conta.service.ContaService.DadosGoogle;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -59,18 +60,55 @@ public class ContaController {
             request.senha()
         );
 
-        // Encerra uma sessão anterior, se existir.
-        HttpSession sessaoAnterior = httpRequest.getSession(false);
-
-        if (sessaoAnterior != null) {
-            sessaoAnterior.invalidate();
-        }
-
-        // Cria uma nova sessão para a conta autenticada.
-        HttpSession sessao = httpRequest.getSession(true);
-        sessao.setAttribute("contaId", conta.getId());
+        criarSessao(httpRequest, conta);
 
         return converterResposta(conta);
+    }
+
+    // PRIMEIRA ETAPA DO LOGIN GOOGLE
+    @PostMapping("/google/validar")
+    public GoogleValidacaoResposta validarLoginGoogle(
+        @RequestBody GoogleLoginRequest request
+    ) {
+        DadosGoogle dados = contaService.obterDadosGoogle(
+            request.idToken()
+        );
+
+        // Não vincula automaticamente uma conta tradicional.
+        if (contaRepository.existsByEmail(dados.email())) {
+            throw new IllegalArgumentException(
+                "Este e-mail já possui uma conta. "
+                + "Entre pelo login tradicional."
+            );
+        }
+
+        return new GoogleValidacaoResposta(
+            true,
+            dados.nome(),
+            "Informe um nickname para concluir seu cadastro.",
+            null
+        );
+    }
+
+    // SEGUNDA ETAPA DO LOGIN GOOGLE
+    @PostMapping("/google/cadastro")
+    public GoogleValidacaoResposta cadastrarComGoogle(
+        @RequestBody GoogleCadastroRequest request,
+        HttpServletRequest httpRequest
+    ) {
+        Conta conta = contaService.cadastrarComGoogle(
+            request.idToken(),
+            request.nickname()
+        );
+
+        criarSessao(httpRequest, conta);
+
+        return new GoogleValidacaoResposta(
+            false,
+            null,
+            "Cadastro Google realizado com sucesso!",
+            converterResposta(conta)
+        );
     }
 
     @PostMapping("/logout")
@@ -106,6 +144,21 @@ public class ContaController {
         return converterResposta(conta);
     }
 
+    private void criarSessao(
+        HttpServletRequest httpRequest,
+        Conta conta
+    ) {
+        HttpSession sessaoAnterior =
+            httpRequest.getSession(false);
+
+        if (sessaoAnterior != null) {
+            sessaoAnterior.invalidate();
+        }
+
+        HttpSession sessao = httpRequest.getSession(true);
+        sessao.setAttribute("contaId", conta.getId());
+    }
+
     private ContaResposta converterResposta(Conta conta) {
         return new ContaResposta(
             conta.getId(),
@@ -134,6 +187,22 @@ public class ContaController {
     public record LoginRequest(
         String email,
         String senha
+    ) {}
+
+    public record GoogleLoginRequest(
+        String idToken
+    ) {}
+
+    public record GoogleCadastroRequest(
+        String idToken,
+        String nickname
+    ) {}
+
+    public record GoogleValidacaoResposta(
+        boolean cadastroNecessario,
+        String nome,
+        String mensagem,
+        ContaResposta conta
     ) {}
 
     public record ContaResposta(
